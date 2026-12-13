@@ -1,0 +1,32 @@
+# Render Blueprint:一次建立 PostgreSQL + FastAPI Web Service
+# 用法:把專案推到 GitHub -> Render Dashboard -> New -> Blueprint -> 選這個 repo
+databases:
+  - name: music-db
+    databaseName: music_db
+    user: music_user
+    region: singapore        # 離台灣最近;Web Service 必須與資料庫同 region 才能用 Internal URL
+    plan: free               # 免費方案有期限與限制,請先查 Render 官方定價頁
+
+services:
+  - type: web
+    name: music-api
+    runtime: python
+    region: singapore
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app_postgres:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: DATABASE_URL
+        fromDatabase:
+          name: music-db
+          property: connectionString
+      - key: ADMIN_TOKEN
+        generateValue: true
+      # Qdrant Cloud:建立叢集後,到 Render Dashboard 手動貼上這兩個值 (sync: false = 不寫進 repo)
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
