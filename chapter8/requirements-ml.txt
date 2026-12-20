@@ -1,0 +1,8 @@
+mlflow>=3.18
+scikit-learn>=1.5
+skops>=0.10
+pandas>=2.1
+numpy>=1.26
+matplotlib>=3.8
+# --source postgres 才需要:
+# psycopg[binary]>=3.1

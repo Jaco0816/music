@@ -1,0 +1,41 @@
+artifact_path: file:///home/claude/music_project_pg/chapter8/mlartifacts/music-japanese/models/m-12add1b9d7094bc994f77e4bf80709e6/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.12.3
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types:
+    - sklearn.tree._tree.Tree
+is_signature_from_type_hint: false
+mlflow_version: 3.18.2
+model_id: m-12add1b9d7094bc994f77e4bf80709e6
+model_size_bytes: 4943404
+model_uuid: m-12add1b9d7094bc994f77e4bf80709e6
+prompts: null
+run_id: 592b5c8e51234408a123335d9aa12478
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "danceability", "required": true}, {"type":
+    "double", "name": "energy", "required": true}, {"type": "double", "name": "valence",
+    "required": true}, {"type": "double", "name": "acousticness", "required": true},
+    {"type": "double", "name": "instrumentalness", "required": true}, {"type": "double",
+    "name": "liveness", "required": true}, {"type": "double", "name": "speechiness",
+    "required": true}, {"type": "double", "name": "tempo", "required": true}, {"type":
+    "double", "name": "loudness", "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "object", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-20 06:53:09.597798'
