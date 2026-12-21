@@ -39,6 +39,12 @@ CSV_PATH = Path(os.getenv("SEED_CSV", str(db.HERE / "歌單.csv")))
 AUTO_SEED = os.getenv("AUTO_SEED", "1") != "0"
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN")  # 有設定時,/admin/reload 需帶 X-Admin-Token
 
+# 分類模型 (第 8、9 章) 需要的 9 個音訊特徵,順序與 chapter8/labels.py 的 FEATURES 相同
+FEATURE_COLS = [
+    "danceability", "energy", "valence", "acousticness", "instrumentalness",
+    "liveness", "speechiness", "tempo", "loudness",
+]
+
 SONG_SQL = """
 SELECT s.song_id, s.title, s.release_title, s.year, s.popularity,
        s.danceability, s.energy, s.valence, s.acousticness, s.instrumentalness, s.tempo,
@@ -292,6 +298,27 @@ def search(
 @app.get("/songs/{song_id}")
 def get_song(song_id: str):
     return out(idx_of(song_id))
+
+
+@app.get("/songs/{song_id}/features")
+def song_features(song_id: str):
+    """回傳分類模型需要的 9 個音訊特徵 (前端把它們送給第 9 章的 BentoML 服務)。
+    /songs/{id} 只含部分特徵 (沒有 liveness / speechiness / loudness),所以另外查資料庫。"""
+    i = idx_of(song_id)
+    con = connect()
+    try:
+        with con.cursor() as cur:
+            cur.execute(f"SELECT {', '.join(FEATURE_COLS)} FROM songs WHERE song_id = %s", (song_id,))
+            row = cur.fetchone()
+    finally:
+        con.close()
+    if row is None:
+        raise HTTPException(404, f"song {song_id} not found")
+    return {
+        "song_id": song_id,
+        "title": state.songs[i].title,
+        **{k: (None if row[k] is None else float(row[k])) for k in FEATURE_COLS},
+    }
 
 
 @app.get("/songs/{song_id}/similar")
